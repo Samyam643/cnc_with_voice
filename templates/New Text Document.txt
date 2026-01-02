@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Voice CNC Plotter</title>
+
+<style>
+body {
+    font-family: system-ui, -apple-system;
+    background: #ffffff;
+    margin: 0;
+}
+
+.container {
+    max-width: 800px;
+    margin: auto;
+    padding: 20px;
+}
+
+h1 {
+    text-align: center;
+    font-weight: 600;
+}
+
+/* MODE SECTION */
+.mode-title {
+    text-align: center;
+    font-size: 22px;
+    margin: 25px 0 10px;
+    font-weight: 600;
+}
+
+.mode-box {
+    display: flex;
+    gap: 20px;
+}
+
+.mode-card {
+    flex: 1;
+    border: 2px solid #ddd;
+    border-radius: 10px;
+    padding: 40px 20px;
+    text-align: center;
+    cursor: pointer;
+    font-size: 20px;
+    font-weight: 500;
+}
+
+.mode-card:hover {
+    background: #f5f5f5;
+}
+
+/* MODE STATUS */
+.mode-status {
+    text-align: center;
+    font-size: 22px;
+    font-weight: 600;
+    margin: 30px 0;
+    display: none;
+}
+
+/* INPUT */
+.input-area {
+    display: none;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+input[type="text"] {
+    flex: 1;
+    padding: 14px;
+    font-size: 16px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+button {
+    padding: 12px 14px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    background: #f5f5f5;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #eaeaea;
+}
+
+.upload {
+    display: none;
+    margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Voice Controlled CNC Plotter</h1>
+
+<!-- MODE SELECTION -->
+<div id="modeSection">
+    <div class="mode-title">SELECT MODE</div>
+
+    <div class="mode-box">
+        <div class="mode-card" onclick="selectMode('WRITING')">
+            ✍️<br><br>
+            WRITING MODE
+        </div>
+        <div class="mode-card" onclick="selectMode('DRAWING')">
+            🎨<br><br>
+            DRAWING MODE
+        </div>
+    </div>
+</div>
+
+<!-- MODE STATUS -->
+<div class="mode-status" id="modeStatus"></div>
+
+<!-- INPUT -->
+<div class="input-area" id="inputArea">
+    <input type="text" id="command" placeholder="Type or speak your command...">
+    <button onclick="startListening()">🎙</button>
+    <button onclick="sendCommand()">Send</button>
+</div>
+
+<!-- GCODE -->
+<div class="upload" id="uploadSection">
+    <input type="file" id="gcode" accept=".gcode">
+    <button onclick="uploadGcode()">Upload G-code</button>
+</div>
+
+</div>
+
+<script>
+let currentMode = "";
+let recognition;
+
+function selectMode(mode) {
+    currentMode = mode;
+
+    // hide mode cards
+    document.getElementById("modeSection").style.display = "none";
+
+    // show status
+    const status = document.getElementById("modeStatus");
+    status.innerText = "You are in " + mode + " MODE";
+    status.style.display = "block";
+
+    // show input & upload
+    document.getElementById("inputArea").style.display = "flex";
+    document.getElementById("uploadSection").style.display = "block";
+}
+
+function startListening() {
+    if (!('webkitSpeechRecognition' in window)) {
+        alert("Speech recognition not supported");
+        return;
+    }
+
+    recognition = new webkitSpeechRecognition();
+    recognition.lang = "en-US";
+
+    recognition.onresult = e => {
+        document.getElementById("command").value =
+            e.results[0][0].transcript;
+    };
+
+    recognition.start();
+}
+
+function sendCommand() {
+    const cmd = document.getElementById("command").value.trim();
+    if (!cmd) return;
+
+    console.log("MODE:", currentMode);
+    console.log("COMMAND:", cmd);
+
+    document.getElementById("command").value = "";
+}
+
+function uploadGcode() {
+    const file = document.getElementById("gcode").files[0];
+    if (!file) return;
+
+    console.log("G-code uploaded:", file.name);
+}
+</script>
+
+</body>
+</html>
