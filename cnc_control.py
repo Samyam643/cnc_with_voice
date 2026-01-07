@@ -1,30 +1,14 @@
-# cnc_control.py
+from ml_model import interpret_command
+from gcode import gcode_for
+from serial_send import send_lines
 
-# ---- MOCK SERIAL ----
-class MockSerial:
-    def write(self, data):
-        print("MOCK SEND:", data.decode().strip())
+def move_machine(text):
+    direction = interpret_command(text)
 
-ser = MockSerial()
+    if direction == "UNKNOWN":
+        return "Unknown command"
 
-# ---- FUNCTIONS ----
-def send_gcode(lines):
-    for line in lines:
-        line = line.strip()
-        if line:
-            ser.write((line + "\n").encode())
+    gcode = gcode_for(direction)
+    send_lines(gcode)
 
-def text_to_gcode(mode, text):
-    if mode == "WRITING":
-        return [
-            "G21",        # mm mode
-            "G90",        # absolute positioning
-            "G0 X10 Y10"  # start position
-        ]
-    elif mode == "DRAWING":
-        return [
-            "G21",
-            "G90",
-            "G1 X50 Y50 F1500"  # draw move
-        ]
-    return []
+    return direction

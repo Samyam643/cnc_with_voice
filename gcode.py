@@ -1,24 +1,19 @@
-def generate_gcode(intent):
+STEP = 10  # mm
 
-    if intent == "DRAW_SQUARE":
-        return [
-            "G21",
-            "G90",
-            "G1 X10 Y10 F1000",
-            "G1 X50 Y10",
-            "G1 X50 Y50",
-            "G1 X10 Y50",
-            "G1 X10 Y10"
-        ]
+def gcode_for(direction):
+    if direction == "LEFT":
+        return ["G91", f"G0 X-{STEP}", "G90"]
 
-    if intent == "HOME":
+    if direction == "RIGHT":
+        return ["G91", f"G0 X{STEP}", "G90"]
+
+    if direction == "UP":
+        return ["G91", f"G0 Y{STEP}", "G90"]
+
+    if direction == "DOWN":
+        return ["G91", f"G0 Y-{STEP}", "G90"]
+
+    if direction == "HOME":
         return ["$H"]
-
-    if intent == "DRAW_CIRCLE":
-        return [
-            "G21",
-            "G90",
-            "G2 X30 Y30 I10 J0"
-        ]
 
     return []

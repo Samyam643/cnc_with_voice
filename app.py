@@ -1,5 +1,5 @@
 from flask import Flask, render_template, request, jsonify
-from cnc_control import send_gcode, text_to_gcode
+from cnc_control import move_machine
 
 app = Flask(__name__)
 
@@ -9,28 +9,28 @@ def home():
 
 @app.route("/command", methods=["POST"])
 def command():
-    try:
-        data = request.get_json()
-        mode = data.get("mode")
-        command = data.get("command")
+    data = request.json
+    text = data.get("command", "").lower()
 
-        # Convert text → G-code
-        gcode = text_to_gcode(mode, command)
-        send_gcode(gcode)
+    result = move_machine(text)
 
-        return jsonify({"status": "Command sent to CNC"})
-    except Exception as e:
-        return jsonify({"status": "Error", "message": str(e)}), 500
+    return jsonify({
+        "status": "ok",
+        "action": result
+    })
 
 @app.route("/upload", methods=["POST"])
 def upload():
-    try:
-        file = request.files["gcode"]
-        lines = file.read().decode().splitlines()
-        send_gcode(lines)
-        return jsonify({"status": "G-code executed"})
-    except Exception as e:
-        return jsonify({"status": "Error", "message": str(e)}), 500
+    file = request.files.get("gcode")
+    if not file:
+        return jsonify({"error": "No file"}), 400
+
+    lines = file.read().decode().splitlines()
+
+    from serial_send import send_lines
+    send_lines(lines)
+
+    return jsonify({"status": "uploaded"})
 
 if __name__ == "__main__":
     app.run(debug=True)

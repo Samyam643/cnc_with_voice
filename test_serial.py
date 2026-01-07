@@ -1,7 +1,10 @@
-from serial_send import send_gcode
+from serial_send import send_lines
 
-send_gcode([
-    "G21",        # mm mode
-    "G90",        # absolute positioning
-    "G0 X10 Y10"  # move
+send_lines([
+    "G21",
+    "G90",
+    "G0 X20",
+    "G0 Y20",
+    "G0 X0",
+    "G0 Y0"
 ])

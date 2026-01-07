@@ -1,9 +1,13 @@
-def predict_intent(text):
-    if "square" in text:
-        return "DRAW_SQUARE"
-    elif "home" in text:
+def interpret_command(text):
+    if "left" in text:
+        return "LEFT"
+    if "right" in text:
+        return "RIGHT"
+    if "up" in text:
+        return "UP"
+    if "down" in text:
+        return "DOWN"
+    if "home" in text:
         return "HOME"
-    elif "circle" in text:
-        return "DRAW_CIRCLE"
-    else:
-        return "UNKNOWN"
+
+    return "UNKNOWN"
